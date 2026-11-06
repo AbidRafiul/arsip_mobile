@@ -7,12 +7,12 @@ class ApiConfig {
   static String _resolveDefaultBaseUrl() {
     try {
       if (Platform.isAndroid) {
-        return 'http://192.168.1.22:8000/api/v1'; // Menggunakan IP Laptop agar bisa diakses dari HP fisik
+        return 'http://192.168.110.192:8000/api/v1'; // Menggunakan IP Laptop agar bisa diakses dari HP fisik
       } else if (Platform.isIOS || Platform.isMacOS) {
         return 'http://127.0.0.1:8000/api/v1';
       }
     } catch (_) {}
-    return 'http://192.168.1.22:8000/api/v1';
+    return 'http://192.168.110.192:8000/api/v1';
   }
 
   static String baseUrl = _resolveDefaultBaseUrl();
@@ -25,6 +25,7 @@ class ApiConfig {
   static const String headerUniqueId = 'x-uniqueid';
   static const String headerTimestamp = 'x-timestamp';
   static const String headerFilterCabang = 'x-filter-cabang';
+  static const String headerExactCabang = 'x-exact-cabang';
 
   // Security Keys for System Access Token
   static const String userKey = 'b9c4e2a1f8d3b7c6e5a4f1d2e9c8b7a6';
@@ -38,8 +39,11 @@ class ApiConfig {
     final pasKey = '$userPasKey#$dateStr#PassKey';
     final secret = '$userSecret#$dateStr#SecretKey';
 
-    final hmac1 = Hmac(sha256, utf8.encode(secret)).convert(utf8.encode(key)).toString();
-    final hmac2 = Hmac(sha256, utf8.encode(secret)).convert(utf8.encode(pasKey)).toString();
+    final hmac1 =
+        Hmac(sha256, utf8.encode(secret)).convert(utf8.encode(key)).toString();
+    final hmac2 = Hmac(sha256, utf8.encode(secret))
+        .convert(utf8.encode(pasKey))
+        .toString();
     final credentials = base64Encode(utf8.encode('$hmac1:$hmac2'));
     return 'Basic $credentials';
   }

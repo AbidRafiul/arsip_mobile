@@ -60,12 +60,14 @@ class ApiClient {
 
           options.headers[ApiConfig.headerTimestamp] = DateTime.now().toIso8601String();
 
-          // Global Branch Switcher override (sama dengan Web: memuat cabang dan turunannya)
+          // Keep mobile requests scoped to the branch selected in the app.
           if (ApiConfig.selectedBranchId != null) {
             options.headers[ApiConfig.headerFilterCabang] = ApiConfig.selectedBranchId.toString();
+            options.headers[ApiConfig.headerExactCabang] = 'true';
           } else {
             // Remove it if null so Superadmin can see all branches
             options.headers.remove(ApiConfig.headerFilterCabang);
+            options.headers.remove(ApiConfig.headerExactCabang);
           }
 
           return handler.next(options);
