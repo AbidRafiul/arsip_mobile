@@ -9,20 +9,26 @@ import '../common/document_preview_screen.dart';
 
 class DispositionDetailScreen extends StatefulWidget {
   final DispositionItemModel item;
-  const DispositionDetailScreen({Key? key, required this.item}) : super(key: key);
+  const DispositionDetailScreen({Key? key, required this.item})
+      : super(key: key);
 
   @override
-  State<DispositionDetailScreen> createState() => _DispositionDetailScreenState();
+  State<DispositionDetailScreen> createState() =>
+      _DispositionDetailScreenState();
 }
 
 class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
   void _openDocumentPreview() async {
     final raw = widget.item.rawData;
     String? filePath = raw['path_file'] ?? raw['file_path'];
-    int? fileSuratMasukId = raw['file_surat_masuk_id'] != null ? int.tryParse(raw['file_surat_masuk_id'].toString()) : null;
+    int? fileSuratMasukId = raw['file_surat_masuk_id'] != null
+        ? int.tryParse(raw['file_surat_masuk_id'].toString())
+        : null;
     int? suratMasukId = widget.item.suratMasukId;
 
-    if ((fileSuratMasukId == null || fileSuratMasukId == 0) && suratMasukId != null && suratMasukId != 0) {
+    if ((fileSuratMasukId == null || fileSuratMasukId == 0) &&
+        suratMasukId != null &&
+        suratMasukId != 0) {
       showDialog(
         context: context,
         barrierDismissible: false,
@@ -30,13 +36,17 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
       );
       try {
         final apiClient = ApiClient();
-        final detailRes = await apiClient.post('/correspondence/incoming-letter-detail', data: {'surat_masuk_id': suratMasukId});
+        final detailRes = await apiClient.post(
+            '/correspondence/incoming-letter-detail',
+            data: {'surat_masuk_id': suratMasukId});
         if (!mounted) return;
         Navigator.pop(context); // close loading
         if (detailRes.statusCode == 200 && detailRes.data != null) {
           final files = detailRes.data['data']?['files'] as List?;
           if (files != null && files.isNotEmpty) {
-            fileSuratMasukId = files.first['file_surat_masuk_id'] != null ? int.tryParse(files.first['file_surat_masuk_id'].toString()) : null;
+            fileSuratMasukId = files.first['file_surat_masuk_id'] != null
+                ? int.tryParse(files.first['file_surat_masuk_id'].toString())
+                : null;
             filePath = files.first['path_file']?.toString() ?? filePath;
           }
         }
@@ -59,7 +69,8 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
           method: 'POST',
           filePath: filePath?.toString(),
           queryParameters: {
-            if (fileSuratMasukId != null && fileSuratMasukId != 0) 'file_surat_masuk_id': fileSuratMasukId,
+            if (fileSuratMasukId != null && fileSuratMasukId != 0)
+              'file_surat_masuk_id': fileSuratMasukId,
             if (filePath != null) 'path_file': filePath,
           },
         ),
@@ -111,10 +122,12 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-              backgroundColor: isProcess ? AppTheme.primaryBlue : AppTheme.successColor,
+              backgroundColor:
+                  isProcess ? AppTheme.primaryBlue : AppTheme.successColor,
             ),
             onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('Ya, Lanjutkan', style: TextStyle(color: Colors.white)),
+            child: const Text('Ya, Lanjutkan',
+                style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -128,11 +141,13 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
     String failMsg = '';
 
     if (isProcess) {
-      ok = await provider.processDisposition(widget.item.disposisiSuratId, catatan: notes.isNotEmpty ? notes : null);
+      ok = await provider.processDisposition(widget.item.disposisiSuratId,
+          catatan: notes.isNotEmpty ? notes : null);
       successMsg = 'Status diperbarui ke Diproses';
       failMsg = 'Gagal memproses disposisi';
     } else {
-      ok = await provider.completeDisposition(widget.item.disposisiSuratId, catatan: notes.isNotEmpty ? notes : null);
+      ok = await provider.completeDisposition(widget.item.disposisiSuratId,
+          catatan: notes.isNotEmpty ? notes : null);
       successMsg = 'Status diperbarui ke Selesai';
       failMsg = 'Gagal menyelesaikan disposisi';
     }
@@ -143,7 +158,8 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
       SnackBar(
         content: Row(
           children: [
-            Icon(ok ? Icons.check_circle_outline : Icons.error_outline, color: Colors.white, size: 18),
+            Icon(ok ? Icons.check_circle_outline : Icons.error_outline,
+                color: Colors.white, size: 18),
             const SizedBox(width: 8),
             Text(ok ? successMsg : failMsg),
           ],
@@ -157,7 +173,8 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
     }
   }
 
-  Widget _buildQuickActions(BuildContext context, DispositionProvider provider) {
+  Widget _buildQuickActions(
+      BuildContext context, DispositionProvider provider) {
     final statuses = [
       ('baru', 'Dibaca'),
       ('diproses', 'Diproses'),
@@ -169,18 +186,23 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
         final value = entry.$1;
         final label = entry.$2;
         final currentStatus = widget.item.status.toLowerCase();
-        
+
         // Cek logic berurutan (sequence)
         bool isClickable = false;
         // Hanya bisa klik Diproses jika status saat ini baru atau dibaca
-        if (value == 'diproses' && (currentStatus == 'baru' || currentStatus == 'dibaca')) isClickable = true;
+        if (value == 'diproses' &&
+            (currentStatus == 'baru' || currentStatus == 'dibaca'))
+          isClickable = true;
         // Hanya bisa klik Selesai jika status saat ini diproses
-        if (value == 'selesai' && currentStatus == 'diproses') isClickable = true;
-        
+        if (value == 'selesai' && currentStatus == 'diproses')
+          isClickable = true;
+
         // Active indicator
         bool isActive = currentStatus == value;
         // Jika status dibaca, maka badge 'Dibaca' (yang value-nya 'baru') menyala
-        if (value == 'baru' && (currentStatus == 'baru' || currentStatus == 'dibaca')) isActive = true;
+        if (value == 'baru' &&
+            (currentStatus == 'baru' || currentStatus == 'dibaca'))
+          isActive = true;
 
         return Expanded(
           child: Padding(
@@ -193,10 +215,18 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
                 duration: const Duration(milliseconds: 200),
                 height: 44,
                 decoration: BoxDecoration(
-                  color: isActive ? AppTheme.primaryBlue : (isClickable ? AppTheme.primaryBlue.withValues(alpha: 0.1) : AppTheme.surfaceWhite),
+                  color: isActive
+                      ? AppTheme.primaryBlue
+                      : (isClickable
+                          ? AppTheme.primaryBlue.withValues(alpha: 0.1)
+                          : AppTheme.surfaceWhite),
                   borderRadius: BorderRadius.circular(8),
                   border: Border.all(
-                    color: isActive ? AppTheme.primaryBlue : (isClickable ? AppTheme.primaryBlue : AppTheme.borderSubtle),
+                    color: isActive
+                        ? AppTheme.primaryBlue
+                        : (isClickable
+                            ? AppTheme.primaryBlue
+                            : AppTheme.borderSubtle),
                     width: 1,
                   ),
                 ),
@@ -206,7 +236,11 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
-                    color: isActive ? Colors.white : (isClickable ? AppTheme.primaryBlue : AppTheme.textSecondary),
+                    color: isActive
+                        ? Colors.white
+                        : (isClickable
+                            ? AppTheme.primaryBlue
+                            : AppTheme.textSecondary),
                   ),
                 ),
               ),
@@ -231,7 +265,8 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
                 ? Align(
                     alignment: Alignment.centerRight,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(
                         color: AppTheme.warningColor.withValues(alpha: 0.2),
                         borderRadius: BorderRadius.circular(8),
@@ -249,7 +284,8 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
                 : Text(
                     value,
                     textAlign: TextAlign.end,
-                    style: const TextStyle(fontWeight: FontWeight.w500, fontSize: 13),
+                    style: const TextStyle(
+                        fontWeight: FontWeight.w500, fontSize: 13),
                   ),
           ),
         ],
@@ -318,14 +354,20 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
                 padding: const EdgeInsets.all(16.0),
                 child: Column(
                   children: [
-                    _buildDetailRow('Status Persetujuan', item.status.toUpperCase(), isBadge: true),
+                    _buildDetailRow(
+                        'Status Persetujuan', item.status.toUpperCase(),
+                        isBadge: true),
                     const Divider(),
-                    _buildDetailRow('Tanggal Pengajuan', DateFormatter.formatIndonesianDateTime(item.createdAt)),
+                    _buildDetailRow('Tanggal Pengajuan',
+                        DateFormatter.formatIndonesianDateTime(item.createdAt)),
                     const Divider(),
-                    _buildDetailRow('Diusulkan Oleh', item.fromUserName ?? 'Pengirim'),
+                    _buildDetailRow(
+                        'Diusulkan Oleh', item.fromUserName ?? 'Pengirim'),
                     const Divider(),
-                    _buildDetailRow('Instruksi', item.namaInstruksi ?? item.instruksi ?? '-'),
-                    if (item.catatanDisposisi != null && item.catatanDisposisi!.isNotEmpty) ...[
+                    _buildDetailRow('Instruksi',
+                        item.namaInstruksi ?? item.instruksi ?? '-'),
+                    if (item.catatanDisposisi != null &&
+                        item.catatanDisposisi!.isNotEmpty) ...[
                       const Divider(),
                       _buildDetailRow('Catatan', item.catatanDisposisi!),
                     ],
@@ -337,8 +379,13 @@ class _DispositionDetailScreenState extends State<DispositionDetailScreen> {
                           backgroundColor: AppTheme.primaryColor,
                           padding: const EdgeInsets.symmetric(vertical: 10),
                         ),
-                        icon: const Icon(Icons.picture_as_pdf_outlined, color: Colors.white, size: 20),
-                        label: const Text('PRINJAU BERKAS DOKUMEN', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13)),
+                        icon: const Icon(Icons.picture_as_pdf_outlined,
+                            color: Colors.white, size: 20),
+                        label: const Text('PRINJAU BERKAS DOKUMEN',
+                            style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 13)),
                         onPressed: _openDocumentPreview,
                       ),
                     ),
