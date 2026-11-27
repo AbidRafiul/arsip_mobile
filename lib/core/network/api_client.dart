@@ -59,6 +59,7 @@ class ApiClient {
           }
 
           options.headers[ApiConfig.headerTimestamp] = DateTime.now().toIso8601String();
+          options.headers[ApiConfig.headerTz] = 'Asia/Jakarta';
 
           // Keep mobile requests scoped to the branch selected in the app.
           if (ApiConfig.selectedBranchId != null) {

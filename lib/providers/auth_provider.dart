@@ -39,7 +39,9 @@ class AuthProvider extends ChangeNotifier {
           username: userData['username'] ?? '',
           fullName: userData['fullName'] ?? '',
           role: userData['role'] ?? '',
+          roleCode: userData['roleCode'],
           branchId: int.tryParse(userData['branchId'] ?? ''),
+          branchName: userData['branchName'],
         );
         _isLoggedIn = true;
       } else {

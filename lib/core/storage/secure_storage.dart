@@ -17,7 +17,9 @@ class SecureStorageService {
   static const String _keyUsername = 'username';
   static const String _keyFullName = 'full_name';
   static const String _keyRole = 'role';
+  static const String _keyRoleCode = 'role_code';
   static const String _keyBranchId = 'branch_id';
+  static const String _keyBranchName = 'branch_name';
 
   // Access Token
   static Future<void> saveAccessToken(String token) async {
@@ -73,14 +75,22 @@ class SecureStorageService {
     required String username,
     required String fullName,
     required String role,
+    String? roleCode,
     int? branchId,
+    String? branchName,
   }) async {
     _memCache[_keyUserId] = userId.toString();
     _memCache[_keyUsername] = username;
     _memCache[_keyFullName] = fullName;
     _memCache[_keyRole] = role;
+    if (roleCode != null) {
+      _memCache[_keyRoleCode] = roleCode;
+    }
     if (branchId != null) {
       _memCache[_keyBranchId] = branchId.toString();
+    }
+    if (branchName != null) {
+      _memCache[_keyBranchName] = branchName;
     }
 
     try {
@@ -88,8 +98,14 @@ class SecureStorageService {
       await _storage.write(key: _keyUsername, value: username);
       await _storage.write(key: _keyFullName, value: fullName);
       await _storage.write(key: _keyRole, value: role);
+      if (roleCode != null) {
+        await _storage.write(key: _keyRoleCode, value: roleCode);
+      }
       if (branchId != null) {
         await _storage.write(key: _keyBranchId, value: branchId.toString());
+      }
+      if (branchName != null) {
+        await _storage.write(key: _keyBranchName, value: branchName);
       }
     } catch (e) {
       debugPrint("SecureStorage user data save error: $e");
@@ -104,15 +120,21 @@ class SecureStorageService {
       final fName =
           await _storage.read(key: _keyFullName) ?? _memCache[_keyFullName];
       final rName = await _storage.read(key: _keyRole) ?? _memCache[_keyRole];
+      final rCode =
+          await _storage.read(key: _keyRoleCode) ?? _memCache[_keyRoleCode];
       final bId =
           await _storage.read(key: _keyBranchId) ?? _memCache[_keyBranchId];
+      final bName =
+          await _storage.read(key: _keyBranchName) ?? _memCache[_keyBranchName];
 
       return {
         'userId': uId,
         'username': uName,
         'fullName': fName,
         'role': rName,
+        'roleCode': rCode,
         'branchId': bId,
+        'branchName': bName,
       };
     } catch (e) {
       return {
@@ -120,7 +142,9 @@ class SecureStorageService {
         'username': _memCache[_keyUsername],
         'fullName': _memCache[_keyFullName],
         'role': _memCache[_keyRole],
+        'roleCode': _memCache[_keyRoleCode],
         'branchId': _memCache[_keyBranchId],
+        'branchName': _memCache[_keyBranchName],
       };
     }
   }
