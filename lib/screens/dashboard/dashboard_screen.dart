@@ -114,10 +114,10 @@ class _MultiDashboardHomeViewState extends State<_MultiDashboardHomeView>
     super.initState();
     _fetchUnreadNotificationCount();
 
-    // Fetch branches if superadmin
+    // Fetch branches if superadmin / administrator
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final auth = Provider.of<AuthProvider>(context, listen: false);
-      if (auth.currentUser?.role?.toUpperCase() == 'SUPERADMIN') {
+      if (auth.currentUser?.isSuperAdmin == true) {
         Provider.of<BranchProvider>(context, listen: false).fetchBranches();
       }
     });
@@ -230,29 +230,38 @@ class _MultiDashboardHomeViewState extends State<_MultiDashboardHomeView>
       backgroundColor: AppTheme.surfaceSoft,
       appBar: AppBar(
         toolbarHeight: 68,
+        titleSpacing: 16,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               'Halo, ${user?.fullName.split(' ').first ?? 'Pejabat'}',
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
               style: Theme.of(context)
                   .textTheme
                   .titleLarge
-                  ?.copyWith(fontSize: 17),
+                  ?.copyWith(fontSize: 16),
             ),
             Row(
+              mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  user?.role ?? 'Approver',
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                        color: AppTheme.textSecondary,
-                        fontSize: 12,
-                      ),
+                Flexible(
+                  child: Text(
+                    user?.role ?? 'Approver',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                          color: AppTheme.textSecondary,
+                          fontSize: 12,
+                        ),
+                  ),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 6),
                 Container(
                   padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                      const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
                   decoration: BoxDecoration(
                     color: AppTheme.primaryBlue.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(4),
@@ -270,7 +279,7 @@ class _MultiDashboardHomeViewState extends State<_MultiDashboardHomeView>
           ],
         ),
         actions: [
-          if (user?.role?.toUpperCase() == 'SUPERADMIN')
+          if (user?.isSuperAdmin == true)
             Consumer<BranchProvider>(
               builder: (context, branchProv, _) {
                 final isFiltered = branchProv.selectedBranch != null;
@@ -278,17 +287,21 @@ class _MultiDashboardHomeViewState extends State<_MultiDashboardHomeView>
                   alignment: Alignment.center,
                   children: [
                     IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: const EdgeInsets.all(6),
+                      constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
                       icon: Icon(
                         Icons.location_city_rounded,
                         color: isFiltered ? AppTheme.primaryBlue : null,
+                        size: 22,
                       ),
                       onPressed: () => _showBranchSwitcherBottomSheet(context),
                       tooltip: 'Pilih Kantor',
                     ),
                     if (isFiltered)
                       Positioned(
-                        right: 8,
-                        top: 10,
+                        right: 4,
+                        top: 6,
                         child: Container(
                           width: 8,
                           height: 8,
@@ -303,13 +316,19 @@ class _MultiDashboardHomeViewState extends State<_MultiDashboardHomeView>
               },
             ),
           IconButton(
-            icon: const Icon(Icons.filter_list_rounded),
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.all(6),
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            icon: const Icon(Icons.filter_list_rounded, size: 22),
             onPressed: _showFilterBottomSheet,
           ),
           Stack(
             children: [
               IconButton(
-                icon: const Icon(Icons.notifications_outlined, size: 26),
+                visualDensity: VisualDensity.compact,
+                padding: const EdgeInsets.all(6),
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                icon: const Icon(Icons.notifications_outlined, size: 24),
                 onPressed: () async {
                   await Navigator.push(
                     context,
@@ -322,8 +341,8 @@ class _MultiDashboardHomeViewState extends State<_MultiDashboardHomeView>
               // Badge notifikasi (hanya muncul jika ada notifikasi belum dibaca)
               if (_unreadNotifCount > 0)
                 Positioned(
-                  right: 8,
-                  top: 8,
+                  right: 4,
+                  top: 6,
                   child: Container(
                     width: 8,
                     height: 8,
@@ -336,7 +355,10 @@ class _MultiDashboardHomeViewState extends State<_MultiDashboardHomeView>
             ],
           ),
           IconButton(
-            icon: const Icon(Icons.refresh_rounded),
+            visualDensity: VisualDensity.compact,
+            padding: const EdgeInsets.all(6),
+            constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+            icon: const Icon(Icons.refresh_rounded, size: 22),
             onPressed: _refreshAllData,
           ),
           const SizedBox(width: 4),

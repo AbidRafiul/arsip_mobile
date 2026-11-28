@@ -126,7 +126,9 @@ class AuthService {
             username: user.username,
             fullName: user.fullName,
             role: user.role,
+            roleCode: user.roleCode,
             branchId: user.branchId,
+            branchName: user.branchName,
           );
 
           debugPrint("=== LOGIN SUCCESSFUL for ${user.fullName} ===");

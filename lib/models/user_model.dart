@@ -21,6 +21,12 @@ class UserModel {
     this.status,
   });
 
+  bool get isSuperAdmin {
+    final code = (roleCode ?? '').trim().toUpperCase();
+    final name = role.trim().toUpperCase();
+    return code == 'SUPERADMIN' || name == 'SUPERADMIN' || name == 'ADMINISTRATOR';
+  }
+
   static int _parseInt(dynamic val, [int fallback = 0]) {
     if (val == null) return fallback;
     if (val is int) return val;
